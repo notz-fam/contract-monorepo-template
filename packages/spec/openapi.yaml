@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: Sample SNS API
+  version: 0.1.0
+  description: 契約の一次ソース。設計前提は AGENTS.md を参照。
+servers:
+  - url: /
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      responses:
+        '200':
+          description: 稼働中
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/posts:
+    get:
+      operationId: listPosts
+      summary: タイムライン（createdAt の降順）
+      # 空オブジェクトは「未認証でも可」。認証済みなら likedByMe が反映される
+      security: [{}, { bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: 投稿一覧
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostList' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createPost
+      summary: 投稿する（投稿者はトークンから決まる）
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePostRequest' }
+      responses:
+        '201':
+          description: 作成した投稿
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/posts/{postId}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    get:
+      operationId: getPost
+      security: [{}, { bearerAuth: [] }]
+      responses:
+        '200':
+          description: 投稿
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deletePost
+      summary: 自分の投稿を削除する
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: 削除した
+        default: { $ref: '#/components/responses/Error' }
+  /api/posts/{postId}/like:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+    put:
+      operationId: likePost
+      summary: いいねする（冪等）
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: いいねの状態
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LikeState' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: unlikePost
+      summary: いいねを取り消す（冪等）
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: いいねの状態
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LikeState' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: エラー
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok] }
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, displayName]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+    Post:
+      type: object
+      additionalProperties: false
+      required: [id, author, body, likeCount, likedByMe, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        author: { $ref: '#/components/schemas/User' }
+        body: { type: string }
+        likeCount: { type: integer, minimum: 0 }
+        likedByMe: { type: boolean, description: 未認証なら常に false }
+        createdAt: { type: string, format: date-time }
+    PostList:
+      type: object
+      additionalProperties: false
+      required: [posts, total, limit, offset]
+      properties:
+        posts:
+          type: array
+          items: { $ref: '#/components/schemas/Post' }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer }
+        offset: { type: integer }
+    CreatePostRequest:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+          description: 空白のみは不可
+    LikeState:
+      type: object
+      additionalProperties: false
+      required: [liked, likeCount]
+      properties:
+        liked: { type: boolean }
+        likeCount: { type: integer, minimum: 0 }
+    ErrorCode:
+      type: string
+      enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, NOT_IMPLEMENTED, INTERNAL_ERROR]
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string }

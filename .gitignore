@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.expo/
+expo-env.d.ts
+*.log
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.DS_Store

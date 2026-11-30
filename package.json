@@ -1,0 +1,16 @@
+{
+  "name": "contract-monorepo-template",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "spec:generate": "npm run generate -w @app/spec",
+    "spec:check": "npm run check -w @app/spec",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "verify": "npm run spec:check && npm run typecheck && npm run test",
+    "dev:backend": "npm run dev -w @app/backend",
+    "dev:frontend": "npm run start -w @app/frontend"
+  }
+}
