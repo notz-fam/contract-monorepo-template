@@ -5,7 +5,7 @@ Phase 0  キックオフ   /feature-kickoff   → docs/features/<slug>/BRIEF.md
 Phase 1  API 契約     /api-contract      → packages/spec/openapi.yaml + 生成型
 Phase 2  並行開発     frontend: 生成型に対して実装
                       backend : /backend-handoff → /handoff-start
-Phase 3  結合         docs/features/<slug>/INTEGRATION.md のチェックを消化
+Phase 3  結合         /local-integration → docs/features/<slug>/INTEGRATION.md
 Phase 4  出荷         /preflight → /ship
 ```
 
@@ -28,7 +28,7 @@ API を変えない機能は、Phase 1 と backend 側の作業を省く。判�
 
 エージェント同士は直接やり取りせず、次の2つだけでつなぐ。
 
-- **契約**: 形（パス・型・認証要否・エラーコード）
-- **Handoff**: 形で表せないこと（業務ルール・受け入れ基準）
+- **契約**: パス・型・認証要否・エラーコード
+- **Handoff**: OpenAPI では書けないこと（業務ルール・受け入れ基準）
 
 契約どおりに作れないと分かったら、実装側は Handoff の「実装側フィードバック」に書いて止まる。
