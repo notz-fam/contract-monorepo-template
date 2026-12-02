@@ -16,8 +16,8 @@ Handoff: $ARGUMENTS
 3. 変更するファイルを提示する。
 4. 実装し、テストを追加する。
 5. 自己検証する。
-   - `npm run spec:check`、`npm run typecheck -w @app/backend`、`npm run test -w @app/backend`
-   - `npm run dev:backend` で起動し、受け入れ基準の curl をすべて実行する
+   - `npm run spec:check` と、backend の型チェック・テスト（コマンドは `apps/backend/package.json`）
+   - backend をローカルで起動し、受け入れ基準の curl をすべて実行する
    - 実行して期待どおりだった項目だけにチェックを付ける
 6. 契約どおりに作れない点は、Handoff の「実装側フィードバック」に、起きたこと・困る理由・提案を書いて報告する。
 7. 受け入れ基準の結果を表で報告する。
@@ -25,5 +25,5 @@ Handoff: $ARGUMENTS
 ## 禁止
 
 - `packages/spec/` と `apps/frontend/` を変更する。
-- 契約と違う形で実装する、検証ミドルウェアを無効化する。
+- 契約と違う形で実装する。実行時の契約照合を入れている場合、それを無効化する。
 - Handoff にない変更をする。

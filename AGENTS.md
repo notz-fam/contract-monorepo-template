@@ -1,7 +1,7 @@
 # エージェント向けガイド（リポジトリ共通）
 
 1人の開発者と複数の AI エージェントで、契約（OpenAPI）を境界にして frontend と backend を並行開発するモノレポ。
-サンプルは SNS の最小構成（タイムライン・投稿・いいね）。
+アプリのコードは入れていない。構成と、開発の流れで作るファイルを見るためのひな形。`docs/features/post-like/` と `docs/handoffs/` に記入例（架空の機能）がある。
 
 ## 一次ソース
 
@@ -28,7 +28,7 @@
 ```bash
 npm install
 npm run spec:generate   # openapi.yaml から型を生成
-npm run verify          # 生成漏れ検査 + 型チェック + テスト（CI と同じ）
-npm run dev:backend     # http://localhost:3000
-npm run dev:frontend    # Expo
+npm run spec:check      # 生成漏れの検査（CI と同じ）
 ```
+
+アプリを `apps/` に足したら、各アプリの型チェックとテストをルートの `package.json` からまとめて実行できるようにする（例: `npm run typecheck --workspaces --if-present`）。

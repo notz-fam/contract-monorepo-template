@@ -31,11 +31,11 @@
 
 ```bash
 # 正常系: <期待するステータスと内容>
-curl -i http://localhost:3000/<path> -H 'Authorization: Bearer dev-alice'
+curl -i http://localhost:3000/<path> -H 'Authorization: Bearer <token>'
 ```
 
 - [ ] 上の curl がすべて期待どおり
-- [ ] 追加した挙動のテストがあり、`npm run test -w @app/backend` が通る
+- [ ] 追加した挙動のテストがあり、backend のテストが通る
 
 ## 実装側フィードバック
 

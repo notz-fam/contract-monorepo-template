@@ -17,7 +17,7 @@ disable-model-invocation: true
    - `git diff -- packages/spec` の要点
    - 破壊的変更の有無と、その理由
    - Brief から読み取れず、自分で決めた点
-4. 承認されたら `npm run spec:generate` を実行し、`npm run typecheck` で影響箇所を一覧にする。既存実装の型エラーは、ここでは直さず Brief の「契約変更の影響」に書く。
+4. 承認されたら `npm run spec:generate` を実行する。`apps/` にアプリがあれば、それぞれの型チェックで影響箇所を一覧にする。既存実装の型エラーは、ここでは直さず Brief の「契約変更の影響」に書く。
 5. Brief のステータスを「契約確定」にし、`/backend-handoff $ARGUMENTS` と frontend の着手を案内する。
 
 ## 禁止
